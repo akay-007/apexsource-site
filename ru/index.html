@@ -25,7 +25,7 @@
   <link rel="alternate" hreflang="ko" href="https://apexsourceindustrial.com/ko/">
   <link rel="alternate" hreflang="x-default" href="https://apexsourceindustrial.com/">
   <link rel="icon" href="../assets/brand.webp" type="image/webp">
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles.css?v=cfc37d8576">
   <script defer src="../data/catalog.js"></script>
   <script defer src="../data/machinery.js"></script>
   <script defer src="../data/mowers.js"></script>
@@ -36,8 +36,8 @@
   <script defer src="../data/ui.js"></script>
   <script defer src="../data/catalog-terms.js"></script>
   <script defer src="../data/catalog-descriptions.js"></script>
-  <script defer src="../data/presentation.js"></script>
-  <script defer src="../app.js"></script>
+  <script defer src="../data/presentation.js?v=9ba3228029"></script>
+  <script defer src="../app.js?v=e71469b811"></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-copy="skip">Перейти к содержанию</a>
@@ -191,10 +191,10 @@
             <span id="company-name" lang="en">Jining Qiaohui International Trade Co., Ltd.</span>
             <a href="mailto:seanyang2326@gmail.com" dir="ltr">seanyang2326@gmail.com</a>
             <a href="tel:+8618754739696" dir="ltr">+86 187 5473 9696</a>
-            <a href="https://wa.me/8618754739696" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="contact-whatsapp" href="https://wa.me/8618754739696" target="_blank" rel="noopener noreferrer">WhatsApp <bdi dir="ltr">+86 187 5473 9696</bdi><span aria-hidden="true">↗</span></a>
           </address>
         </div>
-        <form id="quote-form" class="quote-form" aria-labelledby="contact-title" hidden>
+        <form id="quote-form" class="quote-form" action="/api/quote" method="post" aria-labelledby="contact-title" hidden>
           <div class="quote-grid">
             <label class="quote-field">
               <span><span data-copy="formName">Имя</span> <span class="quote-required" aria-hidden="true">*</span></span>
@@ -266,22 +266,19 @@
             </label>
             <label class="quote-field">
               <span data-copy="formQuantity">Количество</span>
-              <input name="quantity" type="number" inputmode="numeric" min="1" step="1">
+              <input name="quantity" type="number" inputmode="numeric" min="1" max="999999" step="1">
             </label>
             <label class="quote-field quote-message">
               <span data-copy="formMessage">Требования или вопросы</span>
               <textarea name="message" rows="3" maxlength="700"></textarea>
             </label>
           </div>
-          <p class="quote-help" data-copy="formHelp">Поля со звёздочкой (*) обязательны. Откроется черновик запроса, который можно проверить и отправить.</p>
+          <div class="visually-hidden" aria-hidden="true" inert><input name="website" tabindex="-1" autocomplete="off" maxlength="100"></div>
+          <p class="quote-help" data-copy="formHelp">Поля со звёздочкой (*) обязательны.</p>
           <div class="quote-actions">
-            <button class="button button-orange" type="submit" name="channel" value="email" data-copy="formOpenEmail">Открыть черновик письма</button>
-            <button class="button button-line" type="submit" name="channel" value="whatsapp" data-copy="formOpenWhatsApp">Продолжить в WhatsApp</button>
+            <button id="quote-submit" class="button button-orange" type="submit" data-copy="formSend">Отправить запрос</button>
           </div>
-          <div id="quote-status" class="quote-status" role="status" hidden>
-            <span data-copy="formDraftReady">Черновик готов.</span>
-            <a id="quote-draft-link"></a>
-          </div>
+          <p id="quote-status" class="quote-status" role="status" aria-atomic="true"></p>
         </form>
       </div>
     </section>
@@ -300,6 +297,7 @@
       <p>© <span id="year">2026</span> ApexSource Industrial</p>
     </div>
   </footer>
+  <a class="whatsapp-shortcut" href="https://wa.me/8618754739696" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
 
   <dialog id="details" aria-labelledby="detail-title">
     <div class="detail-panel">

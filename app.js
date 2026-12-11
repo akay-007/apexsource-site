@@ -62,7 +62,7 @@
   const quoteForm = byId('quote-form');
   const quoteModel = byId('quote-model');
   const quoteStatus = byId('quote-status');
-  const draftLink = byId('quote-draft-link');
+  const quoteSubmit = byId('quote-submit');
 
   let language = 'en';
   let category = all;
@@ -432,22 +432,39 @@
     url.hash = location.hash || (url.search ? '#catalog' : '');
     location.assign(url);
   });
-  quoteForm.addEventListener('input', () => {
-    quoteStatus.hidden = true;
-    draftLink.removeAttribute('href');
-  });
-  quoteForm.addEventListener('submit', (event) => {
+  function setQuoteStatus(state, key) {
+    quoteStatus.dataset.state = state;
+    quoteStatus.textContent = t(key);
+  }
+
+  quoteForm.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (quoteSubmit.disabled) return;
     const values = Object.fromEntries([...new FormData(quoteForm)].map(([key, value]) => [key, value.trim()]));
-    const product = productBySlug.get(values.model);
-    const channel = event.submitter?.value === 'whatsapp' ? 'whatsapp' : 'email';
-    const links = presentation.quoteLinks(product, language, values);
-    draftLink.href = links[channel];
-    draftLink.target = channel === 'whatsapp' ? '_blank' : '_self';
-    draftLink.rel = 'noopener noreferrer';
-    draftLink.textContent = t(channel === 'whatsapp' ? 'formOpenWhatsApp' : 'formOpenEmail');
-    quoteStatus.hidden = false;
-    draftLink.click();
+    values.model = productBySlug.get(values.model)?.model ?? '';
+    values.language = language;
+    quoteSubmit.disabled = true;
+    setQuoteStatus('pending', 'formSending');
+    try {
+      const response = await fetch(quoteForm.action, {
+        method: quoteForm.method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values)
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) {
+        setQuoteStatus('error', response.status === 429 ? 'formRateLimit' : 'formFailed');
+        return;
+      }
+      const selectedModel = quoteModel.value;
+      quoteForm.reset();
+      quoteModel.value = selectedModel;
+      setQuoteStatus('sent', 'formSent');
+    } catch {
+      setQuoteStatus('error', 'formFailed');
+    } finally {
+      quoteSubmit.disabled = false;
+    }
   });
   closeDetails.addEventListener('click', () => details.close());
   details.addEventListener('click', (event) => {
